@@ -64,6 +64,14 @@ export const auth = betterAuth({
   baseURL,
   secret: process.env.BETTER_AUTH_SECRET,
   trustedOrigins,
+
+  account: {
+    accountLinking: {
+      enabled: true,
+      trustedProviders: ["google"],
+    },
+  },
+
   database: mongodbAdapter(getDb(), { client: mongoClient }),
   emailAndPassword: {
     enabled: true,
