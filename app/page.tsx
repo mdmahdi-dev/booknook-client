@@ -19,6 +19,7 @@ import { HeroCarousel } from "@/components/home/hero-carousel";
 import { LatestBooks } from "@/components/home/latest-books";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "cn";
 
 export const metadata: Metadata = {
   title: "A shared shelf for every reader",
@@ -277,11 +278,13 @@ export default function HomePage() {
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/books"
-                className={buttonVariants({
-                  size: "lg",
-                  className:
-                    "h-11 rounded-full bg-primary-foreground px-6 text-primary hover:bg-primary-foreground/90",
-                })}
+                className={cn(
+                  buttonVariants({ size: "lg" }),
+                  // Same clsx-only merge as the hero CTA: without twMerge the default
+                  // variant's cream `text-primary-foreground` beat `text-primary` by CSS
+                  // source order and the label vanished into the cream background.
+                  "h-11 px-6 bg-primary-foreground text-primary hover:bg-primary-foreground/90"
+                )}
               >
                 Browse the shelves
                 <ArrowRight aria-hidden="true" />

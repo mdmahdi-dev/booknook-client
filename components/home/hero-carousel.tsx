@@ -99,11 +99,18 @@ export function HeroCarousel() {
                   <div className="mt-8 flex flex-wrap items-center gap-3">
                     <Link
                       href={slide.primary.href}
-                      className={buttonVariants({
-                        size: "lg",
-                        className:
-                          "h-11 rounded-full bg-primary-foreground px-6 text-sm text-primary hover:bg-primary-foreground/90",
-                      })}
+                      className={cn(
+                        buttonVariants({ size: "lg" }),
+                        // buttonVariants() merges with clsx only (no tailwind-merge), so
+                        // the default variant's `bg-primary text-primary-foreground
+                        // hover:bg-primary/80` would sit on the element NEXT TO these
+                        // overrides and win by CSS source order — cream text on the cream
+                        // background, i.e. an invisible label. `cn` (twMerge) drops those
+                        // variant classes so only one rule per property survives. Geometry
+                        // is untouched: the base `rounded-lg` is left in place (it already
+                        // beat `rounded-full` in the cascade), as are `h-11` / `px-6`.
+                        "h-11 px-6 bg-primary-foreground text-primary hover:bg-primary-foreground/90"
+                      )}
                     >
                       {slide.primary.label}
                       <ArrowRight aria-hidden="true" />
