@@ -1,98 +1,182 @@
-# BookNook — client
+# BookNook — A Small Online Library
 
-Next.js 16 App Router front end for the BookNook online library, backed by the sibling Express API in `../booknook-server`.
+**Live Website:** https://booknook-client-jet.vercel.app/
 
-Stack: Next.js 16 (App Router, `cacheComponents`), React 19, Tailwind v4, shadcn/ui **base-nova** (`@base-ui/react`), [Better Auth](https://www.better-auth.com) with the MongoDB adapter (email/password + Google OAuth), Swiper, Sonner.
+**Client Repository:** https://github.com/mdmahdi-dev/booknook-client
 
-See `AGENTS.md` for the full architecture map, feature inventory, and verification notes.
+**Server Repository:** https://github.com/mdmahdi-dev/booknook-server
 
-## Getting started
+BookNook is a small online library where readers can discover books, add new books, borrow available copies, and manage their borrowing activities. It provides a simple and responsive experience for exploring and managing a personal book collection.
 
-1. `npm install`
-2. Copy `.env.example` to `.env.local` and fill in your values:
+## Features
 
-   | Variable | Purpose |
-   | --- | --- |
-   | `MONGODB_URI`, `DB_NAME` | MongoDB connection used by Better Auth |
-   | `BETTER_AUTH_URL` | Origin the app is opened on — **must match the browser URL**, default `http://localhost:3000` |
-   | `BETTER_AUTH_SECRET` | 32+ char Better Auth secret (server-only) |
-   | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth Web client (optional — without them the Google button returns a friendly "not configured" message) |
-   | `NEXT_PUBLIC_API_URL` | Sibling Express API base URL (falls back to `http://localhost:5000`) |
-   | `IMGBB_API_KEY` | Optional, book-cover uploads via `app/api/upload/route.ts` |
+- **Authentication:** Register and sign in using email/password or Google OAuth, powered by Better Auth.
+- **Book Catalog:** Browse the library's collection with book covers, titles, authors, and categories.
+- **New Arrivals:** Explore recently added books on the homepage.
+- **Book Details:** View complete book information, including descriptions and contributor details.
+- **Book Management:** Add, edit, and delete books added by the logged-in user.
+- **Image Uploads:** Upload book cover images using ImgBB.
+- **Borrowing System:** Borrow available books and manage borrowing records.
+- **Book Returns:** Return borrowed books and automatically update available copies.
+- **Availability Tracking:** Track available copies and prevent duplicate active borrowing.
+- **Protected Routes:** Restrict private pages to authenticated users and preserve sessions across reloads.
+- **Responsive Design:** Enjoy a consistent experience across desktop, tablet, and mobile devices.
+- **Dark and Light Themes:** Switch between available appearance modes.
 
-   `.env.local` is gitignored — never commit or print its values.
+## Technology Stack
 
-3. Start the sibling API (`../booknook-server`), then:
+**Frontend**
+- Next.js 16 (App Router)
+- React 19
+- TypeScript
+- Tailwind CSS v4
+- shadcn/ui (Base UI / base-nova)
+- Swiper
+- Sonner
+
+**Authentication**
+- Better Auth
+- MongoDB Adapter
+- Google OAuth
+- JWT
+
+**Backend and Database**
+- Express.js
+- Node.js
+- MongoDB
+
+**Deployment**
+- Vercel (Frontend)
+- Render (Backend)
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 20.19 or later
+- npm
+- MongoDB database
+- Google OAuth credentials (optional)
+- ImgBB API key (optional, for image uploads)
+
+### Installation
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/mdmahdi-dev/booknook-client.git
+   ```
+
+2. Navigate to the client directory:
+
+   ```bash
+   cd booknook-client
+   ```
+
+3. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+4. Create `.env.local` from `.env.example` and configure the required environment variables.
+
+### Environment Variables
+
+| Variable | Purpose |
+|---|---|
+| `MONGODB_URI` | MongoDB connection used by Better Auth |
+| `DB_NAME` | MongoDB database name |
+| `BETTER_AUTH_URL` | Application origin; must match the URL used to access the app |
+| `BETTER_AUTH_SECRET` | Secret used by Better Auth |
+| `GOOGLE_CLIENT_ID` | Google OAuth client ID |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
+| `NEXT_PUBLIC_API_URL` | Express backend API base URL |
+| `IMGBB_API_KEY` | API key for book cover image uploads |
+
+Never commit `.env.local` or expose secret values.
+
+### Run the Application
+
+Start the sibling Express API from `../booknook-server` first.
+
+Then start the frontend:
 
 ```bash
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open [http://localhost:3000](http://localhost:3000).
 
-## Scripts
+## Available Scripts
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Dev server (Turbopack) |
-| `npm run build` | Production build |
-| `npm start` | Serve the production build |
-| `npm run lint` | ESLint 9 flat config |
-| `npx next typegen && npx tsc --noEmit` | Typecheck (run typegen first; `.next/dev/types` is generated) |
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the development server with Turbopack |
+| `npm run build` | Create a production build |
+| `npm start` | Run the production build |
+| `npm run lint` | Run ESLint |
+| `npx next typegen && npx tsc --noEmit` | Generate Next.js types and run TypeScript checks |
 
-There is no test runner configured — don't add `npm test`.
+## Google OAuth Configuration
 
-## Google OAuth
+BookNook uses Better Auth for Google authentication.
 
-Everything lives in the **one** existing Better Auth instance, `lib/auth.ts`:
+Configure a Google OAuth Web application in the Google Cloud Console.
 
-```ts
-socialProviders: {
-  google: {
-    clientId: googleClientId,      // process.env.GOOGLE_CLIENT_ID (trimmed)
-    clientSecret: googleClientSecret, // process.env.GOOGLE_CLIENT_SECRET
-  },
-},
-```
+**Local development redirect URI:**
 
-The "Continue with Google" button (`components/auth/google-button.tsx`) calls:
-
-```ts
-authClient.signIn.social({ provider: "google", callbackURL, errorCallbackURL });
-```
-
-and Better Auth's client SDK performs the redirect to Google itself.
-
-### Exact redirect URI
-
-```
+```text
 http://localhost:3000/api/auth/callback/google
 ```
 
-It is derived from `BETTER_AUTH_URL` (`${BETTER_AUTH_URL}/api/auth/callback/google`) and must match Google Cloud Console **byte for byte** (no trailing slash, same scheme/port as the URL you open).
+**Production redirect URI:**
 
-### Google Cloud Console setup
+```text
+https://booknook-client-jet.vercel.app/api/auth/callback/google
+```
 
-1. **APIs & Services → OAuth consent screen** — External (unless on Google Workspace), fill in the app name/support email, and add your Google account under **Test users** while the app stays in *Testing*.
-2. **APIs & Services → Credentials → Create credentials → OAuth client ID → Web application**.
-3. **Authorized JavaScript origins**: `http://localhost:3000`
-4. **Authorized redirect URIs**: `http://localhost:3000/api/auth/callback/google`
-5. Copy the Client ID and Client secret into `.env.local` as `GOOGLE_CLIENT_ID=` / `GOOGLE_CLIENT_SECRET=` (active lines, not comments), then **restart the dev server** — env files are read at startup.
+Add the corresponding application origins under Authorized JavaScript origins:
 
-### Troubleshooting
+```text
+http://localhost:3000
+https://booknook-client-jet.vercel.app
+```
 
-| Symptom | Cause / fix |
-| --- | --- |
-| "Google sign-in is not configured on this server…" | `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` missing from `.env.local`, commented out with `#`, or the server wasn't restarted after editing. |
-| "Provider not found" (HTTP 404) | The provider is not registered — same cause as above; also check you're on the latest `lib/auth.ts`. |
-| Google error page "redirect_uri_mismatch" | Console URI differs from `http://localhost:3000/api/auth/callback/google`, or `BETTER_AUTH_URL` doesn't match the origin you opened the app on. |
-| Google error page "invalid_client" | Wrong/replaced Client ID or secret in `.env.local`. |
-| "Google sign-in was cancelled." | The user declined consent (expected, handled via `errorCallbackURL`). |
+Configure the Google Client ID and Client Secret in the environment variables. The redirect URI must match the `BETTER_AUTH_URL` origin.
 
-Email/password sign-in and registration are independent of this setup and keep working regardless.
+## Project Structure
 
-## Learn More
+```text
+booknook-client/
+├── app/
+│   ├── (auth)/
+│   ├── (main)/
+│   ├── api/
+│   └── ...
+├── components/
+├── lib/
+├── public/
+├── .env.example
+├── package.json
+└── README.md
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) — framework features and API.
-- [Better Auth — Social / OAuth providers](https://www.better-auth.com/docs/authentication/social-signin)
-- [Next.js GitHub repository](https://github.com/vercel/next.js) — contributions welcome.
+## Backend
+
+The frontend communicates with the sibling Express API for book and borrowing operations.
+
+**Backend Repository:** https://github.com/mdmahdi-dev/booknook-server
+
+**Live Backend API:** https://booknook-server-eihr.onrender.com
+
+## Useful Resources
+
+- [Next.js Documentation](https://nextjs.org/docs)
+- [Better Auth Documentation](https://www.better-auth.com/docs)
+- [MongoDB Documentation](https://www.mongodb.com/docs/)
+- [Tailwind CSS Documentation](https://tailwindcss.com/docs)
+
+## Author
+
+Developed as Programming Hero Assignment 8.
